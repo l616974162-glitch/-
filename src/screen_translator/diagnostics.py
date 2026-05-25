@@ -4,9 +4,12 @@ import importlib.util
 import os
 import platform
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+
+from dotenv import dotenv_values
 
 
 class CheckStatus(str, Enum):
@@ -60,10 +63,11 @@ def _enabled(value: str | None) -> bool:
     return (value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-def check_ai_config() -> DiagnosticCheck:
-    if not _enabled(os.getenv("ENABLE_AI_ENHANCE")):
+def check_ai_config(environment: Mapping[str, str | None] | None = None) -> DiagnosticCheck:
+    values = os.environ if environment is None else environment
+    if not _enabled(values.get("ENABLE_AI_ENHANCE")):
         return DiagnosticCheck("AI", CheckStatus.SKIP, "AI 增强未启用")
-    missing = [name for name in ("AI_BASE_URL", "AI_API_KEY", "AI_MODEL") if not os.getenv(name)]
+    missing = [name for name in ("AI_BASE_URL", "AI_API_KEY", "AI_MODEL") if not values.get(name)]
     if missing:
         joined = ", ".join(missing)
         return DiagnosticCheck(
@@ -76,6 +80,8 @@ def check_ai_config() -> DiagnosticCheck:
 
 
 def collect_checks(env_path: Path | str = ".env") -> list[DiagnosticCheck]:
+    ai_environment = dict(dotenv_values(env_path))
+    ai_environment.update(os.environ)
     return [
         check_python_version(),
         check_windows(),
@@ -85,7 +91,7 @@ def collect_checks(env_path: Path | str = ".env") -> list[DiagnosticCheck]:
         check_import("paddleocr", "PaddleOCR", "python -m pip install -e .[ocr]"),
         check_import("deep_translator", "deep-translator", "python -m pip install -e .[translate]"),
         check_env_file(env_path),
-        check_ai_config(),
+        check_ai_config(ai_environment),
     ]
 
 

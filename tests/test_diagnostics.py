@@ -1,4 +1,4 @@
-from screen_translator.diagnostics import CheckStatus, check_ai_config, check_env_file
+from screen_translator.diagnostics import CheckStatus, check_ai_config, check_env_file, collect_checks
 
 
 def test_check_env_file_reports_missing(tmp_path):
@@ -36,3 +36,20 @@ def test_check_ai_config_missing_key_when_enabled(monkeypatch):
 
     assert result.status == CheckStatus.MISSING
     assert "AI_API_KEY" in result.message
+
+
+def test_collect_checks_reads_ai_config_from_env_file(tmp_path, monkeypatch):
+    for name in ("ENABLE_AI_ENHANCE", "AI_BASE_URL", "AI_API_KEY", "AI_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "ENABLE_AI_ENHANCE=true\n"
+        "AI_BASE_URL=https://example.test/v1\n"
+        "AI_API_KEY=secret\n"
+        "AI_MODEL=test-model\n",
+        encoding="utf-8",
+    )
+
+    result = collect_checks(env_file)[-1]
+
+    assert result.status == CheckStatus.OK
