@@ -1,4 +1,4 @@
-from screen_translator.diagnostics import CheckStatus, check_ai_config, check_env_file, collect_checks
+from screen_translator.diagnostics import CheckStatus, check_ai_config, check_env_file, check_import, collect_checks
 
 
 def test_check_env_file_reports_missing(tmp_path):
@@ -53,3 +53,16 @@ def test_collect_checks_reads_ai_config_from_env_file(tmp_path, monkeypatch):
     result = collect_checks(env_file)[-1]
 
     assert result.status == CheckStatus.OK
+
+
+def test_check_import_reports_import_failure(monkeypatch):
+    def fail_to_import(name):
+        raise ModuleNotFoundError("No module named 'setuptools'")
+
+    monkeypatch.setattr("screen_translator.diagnostics.importlib.import_module", fail_to_import)
+
+    result = check_import("paddleocr", "PaddleOCR", "install fix")
+
+    assert result.status == CheckStatus.MISSING
+    assert "导入失败" in result.message
+    assert result.fix == "install fix"

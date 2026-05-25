@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import os
 import platform
 import sys
@@ -47,9 +47,12 @@ def check_windows() -> DiagnosticCheck:
 
 
 def check_import(module_name: str, label: str, fix: str) -> DiagnosticCheck:
-    if importlib.util.find_spec(module_name):
+    try:
+        importlib.import_module(module_name)
+    except ImportError as exc:
+        return DiagnosticCheck(label, CheckStatus.MISSING, f"{label} 导入失败：{exc}", fix)
+    else:
         return DiagnosticCheck(label, CheckStatus.OK, f"{label} 可用")
-    return DiagnosticCheck(label, CheckStatus.MISSING, f"{label} 未安装", fix)
 
 
 def check_env_file(path: Path | str = ".env") -> DiagnosticCheck:

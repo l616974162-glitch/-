@@ -8,3 +8,4 @@ def test_ocr_dependencies_limit_packages_to_supported_major_versions():
 
     assert "paddleocr>=2.7,<3" in ocr_dependencies
     assert "paddlepaddle>=2.6,<3" in ocr_dependencies
+    assert "setuptools>=65" in ocr_dependencies

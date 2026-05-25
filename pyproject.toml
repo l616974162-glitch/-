@@ -17,6 +17,7 @@ ui = [
 ocr = [
     "paddleocr>=2.7,<3",
     "paddlepaddle>=2.6,<3",
+    "setuptools>=65",
 ]
 dev = [
     "pytest>=8.0",
