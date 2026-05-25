@@ -1,33 +1,45 @@
 # 屏幕级 AI 翻译工具
 
-一个 Windows 桌面个人项目：按快捷键框选屏幕任意区域，识别屏幕文字并显示译文、要点和情境理解卡片。没有 AI API 时也可以运行基础 OCR 流程；配置 OpenAI 兼容接口后，会启用情境判断、要点总结、技术错误解释和聊天语气分析。
+按快捷键框选屏幕任意区域，识别屏幕文字，并显示译文、要点和情境理解卡片。
 
-## 功能
-
-- 全局快捷键框选屏幕区域，默认 `<ctrl>+<shift>+t`
-- PaddleOCR 识别屏幕文字
-- 迷你浮层展示译文，点击展开详情
-- 可选 AI 增强：内容类型、要点、行动建议、语气解释
-- 配置使用 `.env`，兼容 OpenAI 格式接口
-
-## 安装
+## 30 秒快速开始
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -U pip
-python -m pip install -e .[dev,translate]
+python -m pip install -e .[ui,translate]
+python -m screen_translator doctor
+python -m screen_translator.app
 ```
 
-首次安装 PaddleOCR/PaddlePaddle 可能较慢。如果只想跑单元测试，可以先安装开发依赖：
+## 完整 OCR 安装
 
 ```powershell
-python -m pip install -e .[dev]
+python -m pip install -e .[ui,ocr,translate]
+python -m screen_translator doctor
 ```
 
-## 配置 AI 增强
+PaddleOCR 和 paddlepaddle 首次安装可能较慢。如果 OCR 安装失败，先运行轻量安装和 doctor，确认其他能力可用。
 
-复制 `.env.example` 为 `.env`，按你的模型服务填写：
+## 一键准备
+
+```powershell
+.\scripts\setup.ps1
+.\scripts\setup.ps1 -WithOcr
+```
+
+## 健康检查
+
+```powershell
+python -m screen_translator doctor
+```
+
+doctor 会检查 Python、Windows、桌面 UI、截图、OCR、翻译后端、`.env` 和 AI 配置。
+
+## AI 增强配置
+
+复制 `.env.example` 为 `.env`，填写 OpenAI 兼容接口：
 
 ```dotenv
 AI_BASE_URL=https://api.openai.com/v1
@@ -38,26 +50,31 @@ ENABLE_AI_ENHANCE=true
 GLOBAL_HOTKEY=<ctrl>+<shift>+t
 ```
 
-`AI_BASE_URL` 支持 OpenAI 兼容接口，例如 OpenAI、DeepSeek、硅基流动等服务。
+## 常见问题
 
-## 运行
+### PaddleOCR 未安装
+
+运行：
 
 ```powershell
-python -m screen_translator.app
+python -m pip install -e .[ocr]
+python -m screen_translator doctor
 ```
 
-启动后窗口会最小化到托盘。按快捷键后拖拽框选屏幕区域，识别完成后会在附近显示结果浮层。也可以在主窗口点击“开始框选”。
+### PySide6 未安装
+
+运行：
+
+```powershell
+python -m pip install -e .[ui]
+```
+
+### AI 增强未启用
+
+这是正常状态。基础 OCR 和翻译流程仍可使用；填写 `.env` 并设置 `ENABLE_AI_ENHANCE=true` 后会启用情境卡片增强。
 
 ## 当前范围
 
-第一版聚焦“可演示、可自用”：
+已包含：框选、OCR、基础翻译降级、AI 情境卡片、技术错误解释、聊天语气分析、迷你气泡。
 
-- 已包含：框选、OCR、基础翻译降级、AI 情境卡片、技术错误解释、聊天语气分析、迷你气泡。
-- 暂不包含：原位替换预览、连续区域监听、截图问答、打包安装器、自启动、账号系统、云同步。
-
-## 测试
-
-```powershell
-pytest
-```
-
+暂不包含：原位替换预览、连续区域监听、截图问答、打包安装器、自启动、账号系统、云同步。
