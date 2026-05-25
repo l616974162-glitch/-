@@ -11,10 +11,15 @@ ContentType = Literal["error", "dialog", "article", "chat", "email", "ui", "unkn
 class OcrResult:
     text: str
     confidence: float = 0.0
+    error_message: str = ""
 
     @property
     def has_text(self) -> bool:
         return bool(self.text.strip())
+
+    @property
+    def is_available(self) -> bool:
+        return not self.error_message
 
 
 @dataclass(frozen=True)

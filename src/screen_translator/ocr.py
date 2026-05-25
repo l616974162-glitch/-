@@ -13,7 +13,10 @@ class PaddleOcrEngine:
         self._engine: Any | None = None
 
     def recognize(self, image: Image.Image | str | Path) -> OcrResult:
-        engine = self._get_engine()
+        try:
+            engine = self._get_engine()
+        except RuntimeError as exc:
+            return OcrResult("", 0.0, str(exc))
         result = engine.ocr(image, cls=True)
         lines: list[str] = []
         scores: list[float] = []
@@ -41,7 +44,7 @@ class PaddleOcrEngine:
             try:
                 from paddleocr import PaddleOCR
             except ImportError as exc:
-                raise RuntimeError("未安装 PaddleOCR。请运行 python -m pip install -e .") from exc
+                raise RuntimeError("PaddleOCR 未安装。请运行 python -m pip install -e .[ocr]") from exc
             self._engine = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
         return self._engine
 

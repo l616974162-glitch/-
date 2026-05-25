@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from PIL import Image
 
 from .ai import AIEnhancer, fallback_context
-from .models import ScreenTranslation
+from .models import ContextCard, ScreenTranslation, TranslationResult
 from .ocr import PaddleOcrEngine
 from .translate import BasicTranslator
 
@@ -19,6 +19,19 @@ class TranslationPipeline:
     def run(self, image: Image.Image) -> ScreenTranslation:
         ocr = self.ocr_engine.recognize(image)
         translation = self.translator.translate(ocr.text)
+
+        if ocr.error_message:
+            translation = TranslationResult(
+                source_text=ocr.text,
+                translated_text="",
+                provider="ocr-unavailable",
+                note=ocr.error_message,
+            )
+            context = ContextCard(
+                summary="OCR 依赖不可用，尚未识别屏幕文字。",
+                action_advice=f"{ocr.error_message}\n也可以运行 python -m screen_translator doctor 查看环境状态。",
+            )
+            return ScreenTranslation(ocr, translation, context, ai_enabled=False)
 
         if not ocr.has_text:
             return ScreenTranslation(ocr, translation, fallback_context(""), ai_enabled=False)
