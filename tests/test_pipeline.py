@@ -1,5 +1,6 @@
 import sys
 
+import numpy as np
 from PIL import Image
 
 from screen_translator.models import OcrResult
@@ -39,6 +40,21 @@ def test_paddle_ocr_engine_reports_missing_dependency(monkeypatch):
     assert result.error_message
     assert "PaddleOCR" in result.error_message
     assert ".[ocr]" in result.error_message
+
+
+def test_paddle_ocr_engine_converts_pillow_image_for_engine():
+    class CapturingEngine:
+        def ocr(self, image, cls):
+            assert isinstance(image, np.ndarray)
+            assert cls is True
+            return []
+
+    engine = PaddleOcrEngine()
+    engine._engine = CapturingEngine()
+
+    result = engine.recognize(Image.new("RGB", (10, 10), "white"))
+
+    assert result.text == ""
 
 
 def test_pipeline_reports_missing_ocr_without_crashing():

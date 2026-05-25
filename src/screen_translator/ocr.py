@@ -17,6 +17,10 @@ class PaddleOcrEngine:
             engine = self._get_engine()
         except RuntimeError as exc:
             return OcrResult("", 0.0, str(exc))
+        if isinstance(image, Image.Image):
+            import numpy as np
+
+            image = np.array(image)
         result = engine.ocr(image, cls=True)
         lines: list[str] = []
         scores: list[float] = []
