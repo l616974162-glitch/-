@@ -1,0 +1,38 @@
+from screen_translator.diagnostics import CheckStatus, check_ai_config, check_env_file
+
+
+def test_check_env_file_reports_missing(tmp_path):
+    result = check_env_file(tmp_path / ".env")
+
+    assert result.status == CheckStatus.MISSING
+    assert ".env" in result.message
+    assert "Copy-Item .env.example .env" in result.fix
+
+
+def test_check_env_file_reports_ok(tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("ENABLE_AI_ENHANCE=false\n", encoding="utf-8")
+
+    result = check_env_file(env_file)
+
+    assert result.status == CheckStatus.OK
+
+
+def test_check_ai_config_skip_when_disabled(monkeypatch):
+    monkeypatch.setenv("ENABLE_AI_ENHANCE", "false")
+
+    result = check_ai_config()
+
+    assert result.status == CheckStatus.SKIP
+
+
+def test_check_ai_config_missing_key_when_enabled(monkeypatch):
+    monkeypatch.setenv("ENABLE_AI_ENHANCE", "true")
+    monkeypatch.setenv("AI_BASE_URL", "https://example.test/v1")
+    monkeypatch.delenv("AI_API_KEY", raising=False)
+    monkeypatch.setenv("AI_MODEL", "test-model")
+
+    result = check_ai_config()
+
+    assert result.status == CheckStatus.MISSING
+    assert "AI_API_KEY" in result.message
